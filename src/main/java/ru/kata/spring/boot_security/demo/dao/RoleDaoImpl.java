@@ -29,12 +29,11 @@ public class RoleDaoImpl implements RoleDao {
 
     @Override
     public Optional<Role> findByName(String name) {
-        List<Role> roles = entityManager.createQuery(
+        return entityManager.createQuery(
                 "select r from Role r where r.name = :name", Role.class)
                 .setParameter("name", name)
-                .setMaxResults(1)
-                .getResultList();
-        return roles.stream().findFirst();
+                .getResultStream()
+                .findFirst();
     }
 
     @Override

@@ -13,30 +13,20 @@ import java.util.Optional;
 public class RoleServiceImpl implements RoleService {
     private final RoleDao roleDao;
 
-    public RoleServiceImpl(RoleDao roleDao) {
-        this.roleDao = roleDao;
-    }
+    public RoleServiceImpl(RoleDao roleDao) { this.roleDao = roleDao; }
 
     @Override
     @Transactional(readOnly = true)
-    public List<Role> findAll() {
-        return roleDao.findAll();
-    }
+    public List<Role> findAll() { return roleDao.findAll(); }
 
     @Override
     @Transactional(readOnly = true)
-    public List<Role> findById(Iterable<Long> id) {
-        return roleDao.findById(id);
-    }
+    public List<Role> findById(Iterable<Long> id) { return roleDao.findById(id); }
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<Role> findByName(String name) {
-        return roleDao.findByName(name);
-    }
+    public Optional<Role> findByName(String name) { return roleDao.findByName(name); }
 
     @Override
-    public Role save(Role role) {
-        return roleDao.save(role);
-    }
+    public Role save(Role role) { return roleDao.save(role); }
 }

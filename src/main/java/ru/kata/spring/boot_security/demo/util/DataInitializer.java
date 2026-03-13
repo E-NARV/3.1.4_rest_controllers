@@ -2,6 +2,7 @@ package ru.kata.spring.boot_security.demo.util;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
+import ru.kata.spring.boot_security.demo.dto.UserWriteDTO;
 import ru.kata.spring.boot_security.demo.models.Role;
 import ru.kata.spring.boot_security.demo.models.User;
 import ru.kata.spring.boot_security.demo.service.RoleService;
@@ -28,30 +29,30 @@ public class DataInitializer implements CommandLineRunner {
         Role userRole = roleService.findByName("ROLE_USER")
                 .orElseGet(() -> roleService.save(new Role("ROLE_USER")));
 
-        // Создаём админа, если его нет
-        userService.findByUsername("admin").orElseGet(() -> {
-            User admin = new User();
-            admin.setUsername("admin");
+        // Создаём админа
+        if (userService.findByUsername("admin@mail.ru").isEmpty()) {
+            UserWriteDTO admin = new UserWriteDTO();
+            admin.setUsername("admin@mail.ru");
             admin.setPassword("admin"); // Пароль закодируется в create()
             admin.setName("Admin");
-            admin.setSurname("Root");
+            admin.setSurname("Adminov");
             admin.setAge(30);
+            admin.setRoleIds(List.of(adminRole.getId(), userRole.getId()));
 
-            userService.create(admin, List.of(adminRole.getId(), userRole.getId()));
-            return admin;
-        });
+            userService.create(admin);
+        }
 
-        // Создаём юзера, если его нет
-        userService.findByUsername("user").orElseGet(() -> {
-            User user = new User();
-            user.setUsername("user");
+        // Создаём юзера
+        if (userService.findByUsername("user@mail.ru").isEmpty()) {
+            UserWriteDTO user = new UserWriteDTO();
+            user.setUsername("user@mail.ru");
             user.setPassword("user"); // Пароль закодируется в create()
             user.setName("User");
-            user.setSurname("Simple");
+            user.setSurname("Userov");
             user.setAge(25);
+            user.setRoleIds(List.of(userRole.getId()));
 
-            userService.create(user, List.of(userRole.getId()));
-            return user;
-        });
+            userService.create(user);
+        }
     }
 }

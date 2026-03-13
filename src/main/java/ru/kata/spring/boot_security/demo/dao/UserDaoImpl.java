@@ -28,7 +28,12 @@ public class UserDaoImpl implements UserDao {
     @Override
     public User findById(Long id) {
         // Ищем юзера по ID
-        return entityManager.find(User.class, id);
+        List<User> user = entityManager.createQuery(
+                        "select u from User u left join fetch u.roles where u.id = :id", User.class)
+                .setParameter("id", id)
+                .setMaxResults(1)
+                .getResultList();
+        return user.isEmpty() ? null : user.get(0);
     }
 
     @Override
@@ -44,10 +49,12 @@ public class UserDaoImpl implements UserDao {
     }
 
     @Override
-    public void deleteById(Long id) {
+    public boolean deleteById(Long id) {
         // Находим и удаляем юзера, которого нашли через find
         User user = entityManager.find(User.class, id);
-        if (user != null) entityManager.remove(user);
+        if (user == null) return false;
+        entityManager.remove(user);
+        return true;
     }
 
     @Override
