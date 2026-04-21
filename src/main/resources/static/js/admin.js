@@ -130,7 +130,7 @@ tbody.addEventListener("click", async (e) => {
             editForm.elements["surname"].value = user.surname ?? "";
             editForm.elements["age"].value = user.age ?? "";
             editForm.elements["username"].value = user.username ?? "";
-            editForm.elements["password"].value = ""; // не показываем
+            editForm.elements["password"].value = "";
             setSelectedRoles(editRoles, (user.roles || []).map(r => r.id));
 
             $("#editModal").modal("show");
@@ -155,7 +155,7 @@ editForm.addEventListener("submit", async (e) => {
     const dto = {
         id,
         username: (fd.get("username") || "").trim(),
-        password: fd.get("password") || "", // пусто => твой сервис оставит старый
+        password: fd.get("password") || "",
         name: (fd.get("name") || "").trim(),
         surname: (fd.get("surname") || "").trim(),
         age: fd.get("age") ? Number(fd.get("age")) : null,

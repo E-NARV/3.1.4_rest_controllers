@@ -22,7 +22,6 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
-@Transactional
 public class UserServiceImpl implements UserService {
     private final UserDao userDao;
     private final RoleService roleService;
@@ -43,32 +42,28 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @Transactional(readOnly = true) // Транзакция только для чтения
     public List<UserReadDTO> getAllDTOs() {
-        return userDao.findAll() // Получаем всех пользователей из БД
-                .stream() // Преобразуем список в поток
-                .map(userMapper::toReadDTO) // Преобразуем User -> UserReadDTO
-                .collect(Collectors.toList()); // Собираем обратно в List
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<RoleDTO> getAllRoleDTOs() {
-        return roleService.findAll()
+        return userDao.findAll()
                 .stream()
-                .map(roleMapper::toDTO) // Role -> RoleDTO
+                .map(userMapper::toReadDTO)
                 .collect(Collectors.toList());
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public UserFormDTO getCreateForm() {
-        List<RoleDTO> roles = getAllRoleDTOs();
-        return new UserFormDTO(null, roles); // user = null, потому что это форма создания
+    public List<RoleDTO> getAllRoleDTOs() {
+        return roleService.findAll()
+                .stream()
+                .map(roleMapper::toDTO)
+                .collect(Collectors.toList());
     }
 
     @Override
-    @Transactional(readOnly = true)
+    public UserFormDTO getCreateForm() {
+        List<RoleDTO> roles = getAllRoleDTOs();
+        return new UserFormDTO(null, roles);
+    }
+
+    @Override
     public UserFormDTO getEditForm(Long id) {
         User user = userDao.findById(id);
         if (user == null) {
@@ -80,79 +75,75 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @Transactional(readOnly = true)
     public UserReadDTO getDTOById(Long id) {
-        User user = userDao.findById(id); // Ищем Юзера
-        if (user == null) { // Если не найден
+        User user = userDao.findById(id);
+        if (user == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,
-                    "User not found: id = " + id); // Возвращаем 404
+                    "User not found: id = " + id);
         }
-        return userMapper.toReadDTO(user); // Преобразуем пользователя в DTO
+        return userMapper.toReadDTO(user);
     }
 
     @Override
+    @Transactional
     public UserReadDTO create(UserWriteDTO dto) {
-        User user = userMapper.toEntity(dto); // DTO -> Entity
-        user.setRoles(resolveRoles(dto.getRoleIds())); // Устанавливаем роли пользователей
+        User user = userMapper.toEntity(dto);
+        user.setRoles(resolveRoles(dto.getRoleIds()));
 
-        // Проверяем пароль
         if (user.getPassword() == null || user.getPassword().isBlank()) {
             throw new IllegalArgumentException("Password must not be empty");
         }
 
-        // Кодируем пароль перед сохранением
         user.setPassword(passwordEncoder.encode(user.getPassword()));
 
-        userDao.save(user); // Сохраняем пользователя в БД
+        userDao.save(user);
 
-        return userMapper.toReadDTO(user); // Возвращаем DTO
+        return userMapper.toReadDTO(user);
     }
 
     @Override
+    @Transactional
     public UserReadDTO update(Long id, UserWriteDTO dto) {
-        User old = userDao.findById(id); // Получаем старого пользователя
+        User old = userDao.findById(id);
         if (old == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,
                     "User not found: id = " + id);
         }
 
         User user = userMapper.toEntity(dto);
-        user.setId(id); // устанавливаем id (чтобы обновить существующего пользователя)
-        user.setRoles(resolveRoles(dto.getRoleIds())); // Обновляем роли
+        user.setId(id);
+        user.setRoles(resolveRoles(dto.getRoleIds()));
 
-        // Если пароль пустой - оставляем старый
         if (user.getPassword() == null || user.getPassword().isBlank()) {
             user.setPassword(old.getPassword());
-        } else { // Иначе - кодируем новый пароль
+        } else {
             user.setPassword(passwordEncoder.encode(user.getPassword()));
         }
 
-        userDao.update(user); // Обновляем пользователя
-        User updated = userDao.findById(id); // Заново получаем обновлённого пользователя
-        return userMapper.toReadDTO(updated); // Возвращаем DTO
+        userDao.update(user);
+        User updated = userDao.findById(id);
+        return userMapper.toReadDTO(updated);
     }
 
     @Override
+    @Transactional
     public void delete(Long id) {
-        boolean deleted = userDao.deleteById(id); // Пытаемся удалить пользователя
-        if (!deleted) { // Если пользователь не найден
+        boolean deleted = userDao.deleteById(id);
+        if (!deleted) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,
                     "User not found: id = " + id);
         }
     }
 
     @Override
-    @Transactional(readOnly = true)
     public Optional<User> findByUsername(String username) {
-        return userDao.findByUsername(username); // Ищем пользователя по username
+        return userDao.findByUsername(username);
     }
 
-    // Вспомогательный метод для получения ролей по id
     private Set<Role> resolveRoles(List<Long> roleIds) {
         if (roleIds == null || roleIds.isEmpty()) {
-            return new HashSet<>(); // Если список пуст - возвращаем пустой Set
+            return new HashSet<>();
         }
-        // Получаем роли по id через сервис ролей
         return new HashSet<>(roleService.findById(roleIds));
     }
 }

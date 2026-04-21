@@ -32,10 +32,10 @@ public class Role implements GrantedAuthority {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;             // Если сравниваем объект с самим собой
-        if (!(o instanceof Role)) return false; // Проверяем тип
-        Role role = (Role) o;                   // Делаем приведение
-        return Objects.equals(name, role.name); // Сравниваем по бизнес-ключу
+        if (this == o) return true;
+        if (!(o instanceof Role)) return false;
+        Role role = (Role) o;
+        return Objects.equals(name, role.name);
     }
 
     @Override

@@ -24,11 +24,11 @@ public class UserController {
     }
 
     @GetMapping("/user")
-    public String userPage(Model model, Principal principal) { // Получаем текущего юзера
+    public String userPage(Model model, Principal principal) {
         User user = userService.findByUsername(principal.getName())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
                         "User not found: " + principal.getName()));
         model.addAttribute("user", user);
-        return "user/index"; // Здесь ссылаемся на страницу index.html
+        return "user/index";
     }
 }

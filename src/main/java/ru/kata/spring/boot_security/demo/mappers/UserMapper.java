@@ -18,8 +18,8 @@ public class UserMapper {
     public UserReadDTO toReadDTO(User user) {
         return new UserReadDTO(
                 user.getId(),
-                user.getUsername(),
                 user.getName(),
+                user.getUsername(),
                 user.getSurname(),
                 user.getAge(),
                 user.getRoles().stream()

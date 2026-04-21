@@ -34,7 +34,6 @@ public class User implements UserDetails {
 
     public User() { }
 
-    // --- Геттеры/Сеттеры для CRUD ---
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -73,7 +72,5 @@ public class User implements UserDetails {
     }
 
     @Override
-    public int hashCode() {
-        return Objects.hashCode(username);
-    }
+    public int hashCode() { return Objects.hashCode(username); }
 }

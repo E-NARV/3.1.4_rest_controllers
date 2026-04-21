@@ -3,8 +3,8 @@ package ru.kata.spring.boot_security.demo.dto;
 import java.util.List;
 
 public class UserFormDTO {
-    private UserReadDTO user;       // Данные пользователя (для edit) или null (для new)
-    private List<RoleDTO> roles;    // Все доступные роли из базы
+    private UserReadDTO user;
+    private List<RoleDTO> roles;
 
     public UserFormDTO() { }
 
